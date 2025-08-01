@@ -1,0 +1,59 @@
+# This is a docker compose file tp create a wordpress app which uses mysql database
+# This docker compose file contain the instructions to create two containers 
+# 1. for the mysql db and 2. for the wordpress app
+# The mysql and wordpress images to be used is specified here including their data volmune, port and network configs:
+
+version: '3.8'  # use valid Compose version
+
+services:
+# mysql database services for the wordpress app
+  db: 
+    image: mysql:8.4
+    container_name: wp-dk-cmp-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_admin
+      MYSQL_USER: wordpress-user            # 👈 match this
+      MYSQL_PASSWORD: wpuserpass            # 👈 match this
+      MYSQL_DATABASE: wp-dk-cmp-db
+    volumes:
+      - wp-dk-cmp-mysql-data:/var/lib/mysql
+    networks:
+      - wp-dk-cmp-network
+    ports:
+      - "3306:3306"
+
+# wordpress app using the mysql database
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:latest
+    container_name: wp-dk-cmp-fntend
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress-user     # 👈 match this
+      WORDPRESS_DB_PASSWORD: wpuserpass     # 👈 match this
+      WORDPRESS_DB_NAME: wp-dk-cmp-db       # 👈 needed to specify DB name
+    volumes:
+      - wp-dk-cmp-fntend-data:/var/www/html
+    networks:
+      - wp-dk-cmp-network
+    ports:
+      - "8080:80"
+    
+volumes:
+  wp-dk-cmp-mysql-data:
+  wp-dk-cmp-fntend-data:
+
+networks:
+  wp-dk-cmp-network:
+    driver: bridge
+
+
+# Open terminal into this project directory and run: 
+# docker compose up  or docker compose up --build   = this runs the app-container and keeps the logs live in the terminal 
+# docker compose up -d  = this runs the app-container in the backgroud in detached mode
+
+# docker compose down      - only takes down/ exit the running container 
+# docker compose down -v   - tears down and remove the containers, their volume data and network
